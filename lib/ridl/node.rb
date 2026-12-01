@@ -767,8 +767,9 @@ module IDL::AST
             raise "unexpected expression as instantiation parameter for #{typename} #{scoped_lm_name}: expected #{_tp.idltype.typename} for #{_tp.name}"
           end
 
-          # match constant type
-          _tp.idltype.narrow(_cp.value)
+          # match constant type; the type may refer to a preceding template
+          # parameter (e.g. 'enum E, const E V') so resolve it to the concrete type first
+          _tp.idltype.instantiate(instantiation_context).narrow(_cp.value)
         else
           raise "invalid instantiation parameter for #{typename} #{scoped_lm_name}: #{_cp.class.name}"
         end
