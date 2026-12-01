@@ -514,6 +514,8 @@ rule
 
   positive_int_const : const_exp { @d.parse_positive_int(val[0]) }
 
+  non_negative_int_const : const_exp { @d.parse_positive_int(val[0], true) }
+
   type_dcl : "typedef" type_declarator
            | struct_type
            | struct_forward_dcl
@@ -873,7 +875,7 @@ rule
                   | scoped_name      { val[0] }
 
   fixed_pt_type : "fixed" "<" positive_int_const ","
-                       positive_int_const ">"
+                       non_negative_int_const ">"
                   { IDL::Type::Fixed.new(val[2], val[4]) }
 
   fixed_pt_const_type : "fixed" { ::IDL::Type::Fixed.new }
