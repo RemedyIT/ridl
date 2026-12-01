@@ -2201,6 +2201,14 @@ module IDL::AST
   class Const < Leaf
     attr_reader :idltype, :expression, :value
 
+    # types allowed for constants (integer types include octet, Float
+    # includes double and long double)
+    CONST_TYPES = [
+      IDL::Type::Integer, IDL::Type::Char, IDL::Type::WChar, IDL::Type::Boolean,
+      IDL::Type::Float, IDL::Type::Fixed, IDL::Type::String, IDL::Type::WString,
+      IDL::Type::Enum
+    ].freeze
+
     def initialize(_name, _enclosure, params)
       super(_name, _enclosure)
       @idltype = params[:type]
@@ -2209,6 +2217,9 @@ module IDL::AST
       unless @idltype.is_a?(IDL::Type::ScopedName) && @idltype.is_node?(IDL::AST::TemplateParam)
         raise "Anonymous type definitions are not allowed!" if @idltype.is_anonymous?
         raise "Incomplete type #{@idltype.typename} not allowed here!" unless @idltype.is_complete?
+        unless CONST_TYPES.any? { |t| @idltype.resolved_type.is_a?(t) }
+          raise "type #{@idltype.typename} is not allowed for constant #{scoped_lm_name}"
+        end
 
         unless @expression.is_a?(IDL::Expression::ScopedName) && @expression.is_node?(IDL::AST::TemplateParam)
           @value = @idltype.narrow(@expression.value)
