@@ -2211,9 +2211,16 @@ module IDL::AST
         raise "Incomplete type #{@idltype.typename} not allowed here!" unless @idltype.is_complete?
 
         unless @expression.is_a?(IDL::Expression::ScopedName) && @expression.is_node?(IDL::AST::TemplateParam)
-          @value = @idltype.narrow(@expression.value)
+          @value = @idltype.narrow(expression_value)
         end
       end
+    end
+
+    # The value of an integer constant is evaluated for the declared type,
+    # which determines the result of a bit complement.
+    def expression_value
+      type = @idltype.resolved_type
+      type.is_a?(IDL::Type::Integer) ? @expression.value_as(type) : @expression.value
     end
 
     def marshal_dump
@@ -2226,7 +2233,7 @@ module IDL::AST
       super(vars)
       unless @idltype.is_a?(IDL::Type::ScopedName) && @idltype.is_node?(IDL::AST::TemplateParam)
         unless @expression.is_a?(IDL::Expression::ScopedName) && @expression.is_node?(IDL::AST::TemplateParam)
-          @value = @idltype.narrow(@expression.value)
+          @value = @idltype.narrow(expression_value)
         end
       end
     end
