@@ -1205,7 +1205,11 @@ h }
             _nxtc = @in.lookc
             if _nxtc == "\\"
               @in.skipc
-              ret << next_escape
+              esc = next_escape
+              if esc > 255
+                parse_error "escape sequence for character #{esc} cannot be used in a string literal, use a wide string literal"
+              end
+              ret << esc
             elsif _nxtc == "\"" # "
               @in.skipc
               return [:string_literal, ret]
