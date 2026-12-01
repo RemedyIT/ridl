@@ -501,13 +501,20 @@ rule
                | "(" const_exp ")" { val[1] }
 
   literal : integer_literal        { @d.parse_literal(:integer, val[0]) }
-          | string_literal         { @d.parse_literal(:string,  val[0]) }
-          | wide_string_literal    { @d.parse_literal(:wstring, val[0]) }
+          | _string_literals       { @d.parse_literal(:string,  val[0]) }
+          | _wide_string_literals  { @d.parse_literal(:wstring, val[0]) }
           | character_literal      { @d.parse_literal(:char,    val[0]) }
           | wide_character_literal { @d.parse_literal(:wchar,   val[0]) }
           | fixed_pt_literal       { @d.parse_literal(:fixed,   val[0]) }
           | floating_pt_literal    { @d.parse_literal(:float,   val[0]) }
           | boolean_literal        { @d.parse_literal(:boolean, val[0]) }
+
+  # adjacent string literals are concatenated
+  _string_literals : string_literal
+                   | _string_literals string_literal { val[0] + val[1] }
+
+  _wide_string_literals : wide_string_literal
+                        | _wide_string_literals wide_string_literal { val[0] + val[1] }
 
   boolean_literal : "TRUE"  { true }
                   | "FALSE" { false }
