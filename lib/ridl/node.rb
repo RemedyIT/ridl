@@ -468,6 +468,11 @@ module IDL::AST
         return _next
       when IDL::AST::Interface
         node.annotations.concat(params[:annotations])
+        if (node.is_abstract? != params[:abstract]) || (node.is_local? != params[:local]) || (node.is_pseudo? != params[:pseudo])
+          _was = declaration_kind(node.is_abstract?, node.is_local?, node.is_pseudo?, 'interface')
+          _now = declaration_kind(params[:abstract], params[:local], params[:pseudo], 'interface')
+          raise "#{_now} \"#{node.name}\" does not match previous declaration as #{_was}."
+        end
         # in case of a forward declaration in the same module ignore it since a previous declaration already exists
         if params[:forward]
           return node if node.enclosure == self
@@ -475,9 +480,6 @@ module IDL::AST
         elsif node.is_defined?
           # multiple full declarations are illegal
           raise "#{node.typename} \"#{node.name}\" is already defined."
-        end
-        if (node.is_abstract? != params[:abstract]) || (node.is_local? != params[:local]) || (node.is_pseudo? != params[:pseudo])
-          raise "\"attributes are not the same: \"#{node.name}\"."
         end
 
         _intf = IDL::AST::Interface.new(node.name, self, params)
@@ -500,12 +502,15 @@ module IDL::AST
         return _intf
       when IDL::AST::Valuetype
         node.annotations.concat(params[:annotations])
+        if (node.is_abstract? != params[:abstract])
+          _kind = node.is_a?(IDL::AST::Eventtype) ? 'eventtype' : 'valuetype'
+          _was = declaration_kind(node.is_abstract?, false, false, _kind)
+          _now = declaration_kind(params[:abstract], false, false, _kind)
+          raise "#{_now} \"#{node.name}\" does not match previous declaration as #{_was}."
+        end
         return node if params[:forward]
         if node.is_defined?
           raise "#{node.typename} \"#{node.name}\" is already defined."
-        end
-        if (node.is_abstract? != params[:abstract])
-          raise "\"attributes are not the same: \"#{node.name}\"."
         end
 
         _new_node = node.class.new(node.name, self, params)
@@ -563,6 +568,10 @@ module IDL::AST
     end
 
   protected
+
+    def declaration_kind(abstract, local, pseudo, kind)
+      [abstract ? 'abstract' : nil, local ? 'local' : nil, pseudo ? 'pseudo' : nil, kind].compact.join(' ')
+    end
 
     def set_prefix(pfx)
       if @anchor.nil?
