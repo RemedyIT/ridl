@@ -457,6 +457,11 @@ module IDL::AST
           return _inc
         end
       when IDL::AST::Module
+        # a template module instance always defines a new module
+        if params[:template]
+          raise "#{node.typename} #{node.scoped_lm_name} is already defined; cannot define it as instance of template module #{params[:template].scoped_lm_name}"
+        end
+
         # Module reopening
         _anchor = node.has_anchor? ? node.anchor : node
         _anchor.annotations.concat(params.delete(:annotations))
