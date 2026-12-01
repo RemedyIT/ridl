@@ -1264,7 +1264,7 @@ module IDL::AST
     end
 
     def supports?(intf)
-      self.has_support?(intf) || (@resolved_base && @resolved_base.supports?(intf)) || @resolved_interfaces.any? { |base_i| i.has_ancestor?(intf) }
+      self.has_support?(intf) || (@resolved_base && @resolved_base.supports?(intf)) || @resolved_interfaces.any? { |base_i| base_i.has_ancestor?(intf) }
     end
 
     def redefine(node, params)
