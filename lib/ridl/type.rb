@@ -258,14 +258,28 @@ module IDL
     end
 
     class Float < Type
+      # largest finite value of an IEEE 754 single precision float
+      MAX = 3.4028234663852886e+38
+
       def narrow(obj)
         typeerror(obj) unless ::Float === obj
+        max = self.class::MAX
+        if max && !(obj.finite? && obj.abs <= max)
+          raise "#{obj.inspect} is out of range for #{self.typename}"
+        end
         obj
       end
     end
 
-    class Double < Float; end
-    class LongDouble < Float; end
+    class Double < Float
+      MAX = ::Float::MAX
+    end
+
+    # Ruby floats cannot hold the extended range of long double, so its
+    # values are not range checked
+    class LongDouble < Float
+      MAX = nil
+    end
 
     class Fixed < Type
       attr_reader :digits, :scale
