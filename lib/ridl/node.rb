@@ -2871,7 +2871,7 @@ module IDL::AST
       @idltype = IDL::Type::Enum.new(self)
       @bitbound = IDL::Type::ULong.new
       @bitbound_bits = 32
-      annotations.concat(params[:annotations])
+      # annotations are added by Node#define
     end
 
     def marshal_dump
@@ -2951,7 +2951,7 @@ module IDL::AST
       super(name, enclosure)
       @bitvalues = []
       @idltype = IDL::Type::BitMask.new(self)
-      annotations.concat(params[:annotations])
+      # annotations are added by Node#define
     end
 
     def marshal_dump
@@ -3003,8 +3003,8 @@ module IDL::AST
       @idltype = IDL::Type::ULong.new
       @bitmask = params[:bitmask]
       @position = params[:position]
-      annotations.concat(params[:annotations])
-      position_annotation = annotations[:position].first
+      # annotations are added by Node#define; the position is needed here
+      position_annotation = params[:annotations] ? params[:annotations][:position].first : nil
       unless position_annotation.nil?
         @position = position_annotation.fields[:value]
       end
