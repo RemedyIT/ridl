@@ -196,11 +196,10 @@ module IDL
         if options[:preprocess]
 
           ## PREPROCESSING
-          o = if options[:output].nil?
-                $stdout
-              else
-                File.open(options[:output], 'w+')
-              end
+          # collect the output in memory and only write the output file after
+          # a successful parse, so a failure does not leave an empty file
+          output_path = options[:output]
+          o = output_path.nil? ? $stdout : StringIO.new(+'', 'wb')
           options[:output] = o
 
           input_base = File.basename(argv.first)
@@ -208,7 +207,9 @@ module IDL
             options[:xincludepaths] << (File.dirname(argv.first) + '/')
           end
 
-          return !parse("#include \"#{input_base}\"", options).nil?
+          ok = !parse("#include \"#{input_base}\"", options).nil?
+          File.binwrite(output_path, o.string) if ok && output_path
+          return ok
         else
           ## collect input files from commandline
           collect_input(argv)
