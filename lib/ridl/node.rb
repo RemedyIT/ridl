@@ -3134,6 +3134,20 @@ module IDL::AST
 
       raise "Amount of bits for bitfield #{_name} must <= 64, not #{bits}" if bits > 64
 
+      # IDL4 7.4.13.4.3.2: the number of bits cannot exceed the size of a
+      # given destination type
+      unless @idltype.nil?
+        dest = @idltype.resolved_type
+        size = if dest.is_a?(IDL::Type::Boolean)
+                 1
+               elsif dest.is_a?(IDL::Type::Integer)
+                 dest.class.bits
+               end
+        if size && bits > size
+          raise "Amount of bits for bitfield #{_name} (#{bits}) exceeds the size of its type #{@idltype.typename} (#{size})"
+        end
+      end
+
       # When no IDL type has been specified for the bitfield in IDL we need to determine
       # the underlying type based on the number of bits
       if @idltype.nil?
