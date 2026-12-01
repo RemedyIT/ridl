@@ -273,6 +273,9 @@ module IDL
       def initialize(digits = nil, scale = nil)
         raise "fixed digits and scale must both be specified" if digits.nil? != scale.nil?
         raise "significant digits for Fixed should be in the range 0-31" unless digits.nil? || (0..31) === digits.to_i
+        if !scale.nil? && !scale.is_a?(IDL::Expression) && !digits.is_a?(IDL::Expression) && scale.to_i > digits.to_i
+          raise "scale #{scale} of fixed<#{digits},#{scale}> cannot be larger than its digits"
+        end
 
         @digits = digits&.to_i
         @scale = scale&.to_i
