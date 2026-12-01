@@ -2974,9 +2974,12 @@ module IDL::AST
       @bitvalues << n
     end
 
+    # IDL4 7.4.13.4.3.2: the default bit bound of a bitmask is 32
+    DEFAULT_BIT_BOUND = 32
+
     def determine_bitbound
       bitbound = annotations[:bit_bound].first
-      @bitbound_bits = @bitvalues.size
+      @bitbound_bits = DEFAULT_BIT_BOUND
       unless bitbound.nil?
         @bitbound_bits = bitbound.fields[:value]
         raise "Missing number of bits for bit_bound annotation for #{name}" if @bitbound_bits.nil?
@@ -2988,10 +2991,28 @@ module IDL::AST
       @bitbound = IDL::Type::UShort.new if @bitbound_bits.between?(9,16)
       @bitbound = IDL::Type::ULong.new if @bitbound_bits.between?(17,32)
       @bitbound = IDL::Type::ULongLong.new if @bitbound_bits.between?(33,64)
+      check_positions
     end
 
     def instantiate(instantiation_context, _enclosure)
       super(instantiation_context, _enclosure, {})
+    end
+
+  protected
+
+    # every bit value needs its own position within the bit bound
+    def check_positions
+      positions = {}
+      @bitvalues.each do |bv|
+        unless bv.position.is_a?(::Integer) && bv.position.between?(0, @bitbound_bits - 1)
+          raise "position #{bv.position} of bit value #{bv.name} must be between 0 and #{@bitbound_bits - 1} (bit_bound #{@bitbound_bits}) for #{name}"
+        end
+        if positions.has_key?(bv.position)
+          raise "bit values #{positions[bv.position].name} and #{bv.name} of #{name} have the same position #{bv.position}"
+        end
+
+        positions[bv.position] = bv
+      end
     end
   end # BitMask
 
