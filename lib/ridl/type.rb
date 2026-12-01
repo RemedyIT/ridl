@@ -547,11 +547,17 @@ module IDL
         typeerror(obj) unless ::Array === obj
         if @size.nil?
           obj
-        elsif @size < obj.size
+        elsif @size < WString.char_count(obj)
           typeerror(obj)
         else
           obj
         end
+      end
+
+      # Wide string values are kept as the scanned tokens: [:char, text] for
+      # a run of characters and one token per escape sequence.
+      def WString.char_count(tokens)
+        tokens.sum { |kind, text| kind == :char ? text.to_s.length : 1 }
       end
 
       def is_anonymous?
