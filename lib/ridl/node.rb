@@ -746,9 +746,9 @@ module IDL::AST
                  IDL::Type::Struct, # 'struct'
                  IDL::Type::Union, # 'union'
                  IDL::Type::Exception, # 'exception'
-                 IDL::Type::Enum # 'enum'
-                 IDL::Type::BitMask# 'bitmask'
-                 IDL::Type::BitSet# 'bitset'
+                 IDL::Type::Enum, # 'enum'
+                 IDL::Type::BitMask, # 'bitmask'
+                 IDL::Type::BitSet # 'bitset'
                # no further checks
             when IDL::Type::Sequence # 'sequence' or 'sequence<...>'
               _tptype = _tp.idltype
