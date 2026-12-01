@@ -99,7 +99,9 @@ module IDL
         end
 
         unless _operands.any? { |o| o.is_template? }
-          @idltype = self.class.suite_type(*(_operands.collect { |o| o.idltype.resolved_type }))
+          # suite_type determines the type class; the expression type is an
+          # instance like the type of any other expression
+          @idltype = self.class.suite_type(*(_operands.collect { |o| o.idltype.resolved_type })).new
           @value = calculate(*(_operands.collect { |o| o.value }))
         else
           @idltype = nil
@@ -162,11 +164,13 @@ module IDL
 
             return (if _v.negative? then t[0] else t[1] end)
           end
+          # types without a signed/unsigned pair (octet) keep their type
+          _t
         end
 
         def set_type
-          if Integer2::Applicable.include? @idltype
-            @idltype = self.class.suite_sign(@idltype, @value)
+          if Integer2::Applicable.include? @idltype.class
+            @idltype = self.class.suite_sign(@idltype.class, @value).new
           end
         end
       end
@@ -218,15 +222,17 @@ module IDL
         end
 
         def set_type
-          @idltype = Integer2.suite_sign(@idltype, @value)
+          if Integer2::Applicable.include? @idltype.class
+            @idltype = Integer2.suite_sign(@idltype.class, @value).new
+          end
         end
       end
 
       class UnaryNot < Unary
         Applicable = Integer2::Applicable
         def calculate(op)
-          if @idltype.is_unsigned?
-            (2**@idltype.bits - 1) - op
+          if @idltype.class.is_unsigned?
+            (2**@idltype.class.bits - 1) - op
           else
             ~op
           end
