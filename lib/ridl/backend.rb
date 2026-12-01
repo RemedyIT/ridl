@@ -43,9 +43,14 @@ module IDL
       begin
         # load mapping from standard extension dir in Ruby search path
         require "ridlbe/#{be_name}/require"
-        IDL.log(1, "> loaded RIDL backend :#{be_name} from #{@@backends[be_name.to_sym].root}")
+        be = @@backends[be_name.to_sym]
+        unless be
+          IDL.error "ERROR: RIDL backend [:#{be_name}] was loaded from ridlbe/#{be_name}/require but does not register a backend named '#{be_name}'"
+          exit 1
+        end
+        IDL.log(1, "> loaded RIDL backend :#{be_name} from #{be.root}")
         # return backend
-        return @@backends[be_name.to_sym]
+        return be
       rescue LoadError => e
         IDL.error "ERROR: Cannot load RIDL backend [:#{be_name}]"
         IDL.error e.inspect
