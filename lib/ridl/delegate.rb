@@ -636,6 +636,11 @@ class Delegator
     when :wchar
       k.new(Type::WChar.new, _value)
     when :fixed
+      # a fixed point literal has at most 31 significant digits
+      int_part, frac_part = _value.to_s.sub(/[dD]\z/, '').sub(/\A[+-]/, '').split('.', 2)
+      significant = (int_part.to_s + frac_part.to_s.sub(/0+\z/, '')).sub(/\A0+/, '').length
+      raise "fixed point literal #{_value} has more than 31 significant digits" if significant > 31
+
       k.new(Type::Fixed.new, _value)
     when :float
       k.new(Type::Float.new, _value)
