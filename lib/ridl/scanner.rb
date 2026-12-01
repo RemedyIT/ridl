@@ -1032,7 +1032,7 @@ h }
               @in.skipc
               next_escape_str
             elsif _nxtc == "\'" # '
-              [ nil, nil ]
+              parse_error 'empty wide character literal'
             else
               [:char, '' << @in.getc]
             end
@@ -1187,7 +1187,7 @@ h }
             @in.skipc
             next_escape
           elsif _nxtc == "\'" # '
-            0
+            parse_error 'empty character literal'
           elsif _nxtc
             ('' << @in.getc).unpack('C').first
           end
