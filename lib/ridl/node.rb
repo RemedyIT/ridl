@@ -1335,6 +1335,12 @@ module IDL::AST
       @idltype = IDL::Type::Home.new(self)
       super(_name, _enclosure, params)
       set_component_and_key(params[:component], params[:primarykey])
+      check_managed_component
+    end
+
+    # the resolved component this home manages (nil for a template parameter)
+    def managed_component
+      @resolved_comp
     end
 
     def marshal_dump
@@ -1393,6 +1399,25 @@ module IDL::AST
       atts = @children.find_all { |c| c.is_a?(IDL::AST::Attribute) }
       atts.concat(base_attributes(traversed || [])) if include_bases
       atts
+    end
+
+  protected
+
+    # A derived home must manage the component managed by its base home or
+    # a component derived from it.
+    def check_managed_component
+      return unless @resolved_base && @resolved_comp
+
+      base_comp = @resolved_base.managed_component
+      return if base_comp.nil?
+
+      comp = @resolved_comp
+      while comp
+        return if comp == base_comp
+
+        comp = comp.ancestors.find { |a| a.is_a?(IDL::AST::Component) }
+      end
+      raise "#{typename} #{scoped_lm_name} derived from #{@resolved_base.scoped_lm_name} must manage #{base_comp.scoped_lm_name} or a component derived from it, not #{@resolved_comp.scoped_lm_name}"
     end
   end # Home
 
