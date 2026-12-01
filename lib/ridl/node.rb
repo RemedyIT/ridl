@@ -2329,6 +2329,9 @@ module IDL::AST
           end
           ## IDL_Valuetype: no problem as valuetype operations are local
         end
+        if @oneway && !@idltype.is_a?(IDL::Type::Void)
+          raise "oneway operation #{scoped_lm_name} must return void"
+        end
       end
     end
 
@@ -2358,6 +2361,10 @@ module IDL::AST
     end
 
     def raises=(exlist)
+      if @oneway && !exlist.empty?
+        raise "oneway operation #{scoped_lm_name} cannot raise user exceptions"
+      end
+
       exlist.each do |extype|
         unless extype.is_a?(IDL::Type::ScopedName) &&
                 (extype.is_node?(IDL::AST::Exception) || extype.is_node?(IDL::AST::TemplateParam) || extype.resolved_type.is_a?(IDL::Type::Native))
@@ -2370,6 +2377,10 @@ module IDL::AST
 
     def define(*args)
       param = super(*args)
+      if @oneway && param.attribute != Parameter::IN
+        raise "oneway operation #{scoped_lm_name} can only have 'in' parameters: #{param.name}"
+      end
+
       case param.attribute
       when Parameter::IN
         @in << param
