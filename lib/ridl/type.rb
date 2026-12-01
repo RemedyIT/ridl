@@ -655,6 +655,24 @@ module IDL
         obj
       end
 
+      # A constant or case label of this enum type must be one of its
+      # enumerators, directly or through a constant of the same enum type.
+      def check_enumerator(expression)
+        return if expression.is_template?
+
+        owner = case expression
+                when IDL::Expression::Enumerator
+                  expression.node.enum
+                when IDL::Expression::ScopedName
+                  type = expression.node.idltype.resolved_type
+                  type.node if type.is_a?(IDL::Type::Enum)
+                end
+        return if owner == @node
+
+        what = expression.respond_to?(:node) ? expression.node.scoped_lm_name : expression.value.inspect
+        raise "#{what} is not an enumerator of enum #{@node.scoped_lm_name}"
+      end
+
       def range_length
         @node.enumerators.length
       end

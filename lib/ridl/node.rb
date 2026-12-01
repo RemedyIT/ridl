@@ -2211,6 +2211,8 @@ module IDL::AST
         raise "Incomplete type #{@idltype.typename} not allowed here!" unless @idltype.is_complete?
 
         unless @expression.is_a?(IDL::Expression::ScopedName) && @expression.is_node?(IDL::AST::TemplateParam)
+          resolved = @idltype.resolved_type
+          resolved.check_enumerator(@expression) if resolved.is_a?(IDL::Type::Enum)
           @value = @idltype.narrow(@expression.value)
         end
       end
@@ -2783,6 +2785,7 @@ module IDL::AST
             default_ = true
           else
             # correct type
+            @switchtype.resolved_type.check_enumerator(lbl) if @switchtype.resolved_type.is_a?(IDL::Type::Enum)
             lv = @switchtype.resolved_type.narrow(lbl.value)
             # doubles
             if labelvals.include? lv
