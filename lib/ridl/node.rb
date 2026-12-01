@@ -1678,7 +1678,7 @@ module IDL::AST
       @boxed_type = params[:type]
       unless @boxed_type.is_a?(IDL::Type::ScopedName) && @boxed_type.is_node?(IDL::AST::TemplateParam)
         if @boxed_type.resolved_type.is_a?(IDL::Type::Valuetype)
-          raise "boxing valuetype #{@boxed_type.scoped_lm_name} in Valuebox #{scoped_lm_name} not allowed"
+          raise "boxing valuetype #{@boxed_type.node.scoped_lm_name} in Valuebox #{scoped_lm_name} not allowed"
         end
       end
     end
