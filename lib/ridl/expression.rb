@@ -100,7 +100,7 @@ module IDL
 
         unless _operands.any? { |o| o.is_template? }
           @idltype = self.class.suite_type(*(_operands.collect { |o| o.idltype.resolved_type }))
-          @value = calculate(*(_operands.collect { |o| o.value }))
+          @value = calculate_value(_operands)
         else
           @idltype = nil
           @value = nil
@@ -111,6 +111,49 @@ module IDL
 
       def is_template?
         @operands.any? { |o| o.is_template? }
+      end
+
+      # Fixed point literals are kept as their text (e.g. "1.5d"), so fixed
+      # point operations are calculated with exact rationals and the result
+      # is converted back to a fixed point literal.
+      def calculate_value(operands)
+        if operands.any? { |o| IDL::Type::Fixed === o.idltype.resolved_type }
+          Operation.fixed_literal(calculate(*operands.collect { |o| Operation.fixed_operand(o) }))
+        else
+          calculate(*operands.collect { |o| o.value })
+        end
+      end
+
+      FIXED_DIGITS = 31
+
+      def Operation.fixed_operand(operand)
+        case (value = operand.value)
+        when ::Integer
+          Rational(value)
+        when ::Float
+          raise "fixed point and floating point operands cannot be mixed: #{value}"
+        else
+          Rational(value.to_s.sub(/[dD]\z/, ''))
+        end
+      end
+
+      # Converts a rational to a fixed point literal with at most 31
+      # significant digits; excess fractional digits are truncated.
+      def Operation.fixed_literal(value)
+        value = Rational(value)
+        sign = value.negative? ? '-' : ''
+        value = value.abs
+        integral = value.truncate
+        fraction = value - integral
+        max_fraction = integral.zero? ? FIXED_DIGITS : [FIXED_DIGITS - integral.to_s.length, 0].max
+        digits = +''
+        while !fraction.zero? && digits.length < max_fraction
+          fraction *= 10
+          digit = fraction.truncate
+          digits << digit.to_s
+          fraction -= digit
+        end
+        "#{sign}#{integral}#{digits.empty? ? '' : ".#{digits}"}d"
       end
 
       def instantiate(instantiation_context)
