@@ -2303,8 +2303,22 @@ module IDL::AST
 
   class Operation < Node
     DEFINABLE = [IDL::AST::Parameter]
-    attr_reader :idltype, :oneway, :raises
-    attr_accessor :context
+    attr_reader :idltype, :oneway, :raises, :context
+
+    # A context property name starts with an alphabetic character, contains
+    # no whitespace and may only use '*' as its last character.
+    # (The specification limits the other characters to alphanumerics, '.'
+    # and '_'; this is not enforced as names like "trace-id" are in use.)
+    CONTEXT_NAME_RE = /\A[A-Za-z][^\s*]*\*?\z/.freeze
+
+    def context=(names)
+      (names || []).each do |name|
+        unless CONTEXT_NAME_RE =~ name.to_s
+          raise "invalid context name #{name.to_s.inspect} for #{typename} #{scoped_lm_name}"
+        end
+      end
+      @context = names
+    end
 
     def initialize(_name, _enclosure, params)
       super(_name, _enclosure)
