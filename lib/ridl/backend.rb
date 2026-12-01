@@ -109,9 +109,8 @@ module IDL
 
     def self.null_be
       @@null_be ||= self.configure('null', '.', 'RIDL Null backend', "Copyright (c) 2013-#{Time.now.year} Remedy IT Expertise BV, The Netherlands", 1) do |becfg|
-        becfg.on_setup do |optlist, params|
+        becfg.on_setup do |_optlist, _params|
           # noop
-          IDL.log(0, "Setup called for #{becfg.backend.title}")
         end
       end
     end
