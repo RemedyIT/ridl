@@ -15,6 +15,13 @@ module IDL
   class Expression
     attr_reader :idltype, :value
 
+    # Value of the expression when it initializes a constant of the integer
+    # type +_type+. Only the bit complement depends on the constant's type;
+    # see Operation::UnaryNot#value_as.
+    def value_as(_type)
+      @value
+    end
+
     def typename
       @idltype.typename
     end
@@ -111,6 +118,12 @@ module IDL
 
       def is_template?
         @operands.any? { |o| o.is_template? }
+      end
+
+      def value_as(type)
+        return @value if is_template?
+
+        calculate(*@operands.collect { |o| o.value_as(type) })
       end
 
       def instantiate(instantiation_context)
@@ -224,6 +237,20 @@ module IDL
 
       class UnaryNot < Unary
         Applicable = Integer2::Applicable
+
+        # The IDL specification defines the bit complement in terms of the
+        # type of the constant being declared: -(value + 1) for signed types
+        # and (2**bits - 1) - value for unsigned types.
+        def value_as(type)
+          return @value if is_template?
+
+          op = @operands.first.value_as(type)
+          if type.class.is_unsigned?
+            (2**type.class.bits - 1) - op
+          else
+            -(op + 1)
+          end
+        end
         def calculate(op)
           if @idltype.is_unsigned?
             (2**@idltype.bits - 1) - op
