@@ -26,8 +26,8 @@ class NullCharacterStringTest < Minitest::Test
 
   def test_accepts_other_escapes
     root = parse_idl(<<~'IDL')
-      const string S = "a\001\x41B\n";
-      const wstring W = L"a\101\x42C";
+      const string S = "a\001\x41\u0042\n";
+      const wstring W = L"a\101\x42\u0043";
       const char NUL = '\0';
     IDL
 
