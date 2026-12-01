@@ -2899,8 +2899,8 @@ module IDL::AST
       unless bitbound.nil?
         @bitbound_bits = bitbound.fields[:value]
         raise "Missing number of bits for bit_bound annotation for #{name}" if @bitbound_bits.nil?
-        raise "Illegal negative bit_bound #{bits} value for #{name}" if @bitbound_bits.negative?
-        raise "Illegal zero bit_bound value for #{name}, not #{bits}" if @bitbound_bits.zero?
+        raise "Illegal negative bit_bound #{@bitbound_bits} value for #{name}" if @bitbound_bits.negative?
+        raise "Illegal zero bit_bound value for #{name}" if @bitbound_bits.zero?
         raise "Bitbound for #{name} must be <= 32" unless @bitbound_bits <= 32
       end
       @bitbound = IDL::Type::UTinyShort.new if @bitbound_bits.between?(1,8)
@@ -2980,8 +2980,8 @@ module IDL::AST
       unless bitbound.nil?
         @bitbound_bits = bitbound.fields[:value]
         raise "Missing number of bits for bit_bound annotation for #{name}" if @bitbound_bits.nil?
-        raise "Illegal negative bit_bound #{bits} value for #{name}" if @bitbound_bits.negative?
-        raise "Illegal zero bit_bound value for #{name}, not #{bits}" if @bitbound_bits.zero?
+        raise "Illegal negative bit_bound #{@bitbound_bits} value for #{name}" if @bitbound_bits.negative?
+        raise "Illegal zero bit_bound value for #{name}" if @bitbound_bits.zero?
         raise "Bitbound for #{name} must be <= 64" unless @bitbound_bits <= 64
       end
       @bitbound = IDL::Type::UTinyShort.new if @bitbound_bits.between?(1,8)
