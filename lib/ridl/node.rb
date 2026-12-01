@@ -520,6 +520,27 @@ module IDL::AST
         introduce(_new_node)
 
         return _new_node
+      when IDL::AST::Component
+        # a forward declaration after a preceding declaration is ignored
+        return node if params[:forward]
+        if node.is_defined?
+          raise "#{node.typename} \"#{node.name}\" is already defined."
+        end
+
+        node.annotations.concat(params[:annotations])
+
+        _new_node = node.class.new(node.name, self, params)
+        _new_node.annotations.concat(node.annotations)
+        _new_node.prefix = node.prefix
+        _new_node.instance_variable_set(:@repo_ver, node.instance_variable_get(:@repo_ver))
+        _new_node.instance_variable_set(:@repo_id, node.instance_variable_get(:@repo_id))
+
+        @children << _new_node
+        # replace forward node registration
+        node.enclosure.undo_introduction(node)
+        introduce(_new_node)
+
+        return _new_node
       when IDL::AST::Struct, IDL::AST::Union
         node.annotations.concat(params[:annotations])
         return node if params[:forward]
