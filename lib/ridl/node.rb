@@ -1895,11 +1895,21 @@ module IDL::AST
 
           rif_ = if_.resolved_type
           ### @@TODO@@ further validation
-          if (not rif_.node.is_abstract?) and !@interfaces.empty?
+          # a valuetype may support several abstract interfaces and at most
+          # one concrete interface, in any order (IDL4 7.4.7.4.2.2)
+          if (not rif_.node.is_abstract?) && @resolved_interfaces.any? { |intf| !intf.is_abstract? }
             raise "concrete interface '#{rif_.node.scoped_lm_name}' inheritance not allowed for #{typename} #{scoped_lm_name}. Valuetypes can only inherit (support) a single concrete interface."
           end
           if (not rif_.node.is_abstract?) && (not is_interface_compatible?(rif_.node))
             raise "#{typename} #{scoped_lm_name} cannot support concrete interface #{rif_.node.scoped_lm_name} because it does not derive from inherited concrete interfaces"
+          end
+
+          unless rif_.node.is_abstract?
+            # keep the concrete interface first; supports_concrete_interface?,
+            # is_interface_compatible? (and backends) rely on that
+            @resolved_interfaces.unshift(rif_.node)
+            @interfaces.unshift(if_.node)
+            next
           end
 
           @resolved_interfaces << rif_.node
