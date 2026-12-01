@@ -2903,6 +2903,9 @@ module IDL::AST
         raise "Illegal zero bit_bound value for #{name}, not #{bits}" if @bitbound_bits.zero?
         raise "Bitbound for #{name} must be <= 32" unless @bitbound_bits <= 32
       end
+      if enumerators.size > 2**@bitbound_bits
+        raise "#{enumerators.size} enumerators of #{name} do not fit in bit_bound #{@bitbound_bits}"
+      end
       @bitbound = IDL::Type::UTinyShort.new if @bitbound_bits.between?(1,8)
       @bitbound = IDL::Type::UShort.new if @bitbound_bits.between?(9,16)
     end
