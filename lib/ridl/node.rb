@@ -2542,6 +2542,16 @@ module IDL::AST
       @base
     end
 
+    # IDL4 struct inheritance: a derived struct cannot redeclare a member of
+    # one of its base structs
+    def define(_type, _name, params = {})
+      if _type == IDL::AST::Member && (owner = base_member_owner(_name))
+        raise "member #{_name} of #{typename} #{scoped_lm_name} is already defined in base #{owner.typename} #{owner.scoped_lm_name}"
+      end
+
+      super(_type, _name, params)
+    end
+
     def is_defined?
       @defined
     end
@@ -2572,6 +2582,18 @@ module IDL::AST
 
     def types
       @children.reject { |c| c.is_a? IDL::AST::Member }
+    end
+
+    # the base struct (if any) declaring a member with the given name
+    def base_member_owner(name)
+      b = @base
+      while b
+        b = b.idltype.resolved_type.node if b.is_a?(IDL::AST::Typedef)
+        return b if b.members.any? { |m| m.name.to_s.downcase == name.to_s.downcase }
+
+        b = b.base
+      end
+      nil
     end
 
     def is_local?(recurstk = [])
