@@ -74,7 +74,7 @@ module IDL
       _cfg['be_path'] = (_cfg['be_path'] || []).collect do |p|
         IDL.log(5, "Examining RIDL be path [#{p}]")
         # for paths coming from rc files environment vars are immediately expanded and
-        p.gsub!(/\$([^\s\/]+)/) { |m| ENV[$1] }
+        p = Options.expand_env(p, rcpath)
         IDL.log(6, "Expanded RIDL be path [#{p}]")
         # resulting relative paths converted to absolute paths
         _fp = File.expand_path(p, _rcdir)
@@ -131,6 +131,19 @@ module IDL
     end
 
     public
+
+    # Expands $NAME and ${NAME} environment variable references. A name
+    # consists of letters, digits and '_' (so '$ROOT\ridlbe' and
+    # '$ROOT/ridlbe' both refer to ROOT); an unset variable is an error.
+    def self.expand_env(path, rcpath = nil)
+      path.gsub(/\$(?:\{(\w+)\}|([A-Za-z_]\w*))/) do
+        name = $1 || $2
+        unless ENV.has_key?(name)
+          IDL.fatal("Environment variable #{name} used in RIDL backend search path #{path}#{rcpath ? " configured in #{rcpath}" : ''} is not set")
+        end
+        ENV[name]
+      end
+    end
 
     def self.load_config(opt)
       # first collect config from known (standard and configured) locations
