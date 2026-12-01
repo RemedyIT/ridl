@@ -638,7 +638,9 @@ class Delegator
     when :fixed
       k.new(Type::Fixed.new, _value)
     when :float
-      k.new(Type::Float.new, _value)
+      # floating point literals have double range; the declared type of a
+      # constant determines its final range
+      k.new(Type::Double.new, _value)
     else
       raise ParseError, "unknown literal type: #{type}"
     end
