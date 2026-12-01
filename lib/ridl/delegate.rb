@@ -216,8 +216,18 @@ class Delegator
     end
   end
 
-  def is_included?(s)
-    @includes.has_key?(s)
+  # An include is identified by the file it resolves to (+fullpath+), so
+  # different files with the same name are both included and one file
+  # included with different names (e.g. 'x.idl' and './x.idl') only once.
+  # The name is used when the file cannot be found or the recorded file no
+  # longer exists (e.g. includes recorded in a preprocessed .pidlc).
+  def is_included?(s, fullpath = nil)
+    return @includes.has_key?(s) if fullpath.nil?
+
+    fullpath = File.expand_path(fullpath)
+    return true if @includes.values.any? { |inc| inc.fullpath && File.expand_path(inc.fullpath) == fullpath }
+
+    @includes.has_key?(s) && !(@includes[s].fullpath && File.exist?(@includes[s].fullpath))
   end
 
   def enter_include(s, fullpath)
@@ -235,10 +245,12 @@ class Delegator
     @cur = @cur.enclosure
   end
 
-  def declare_include(s)
-    params = { filename: s, fullpath: @includes[s].fullpath }
+  def declare_include(s, fullpath = nil)
+    inc = fullpath && @includes.values.find { |i| i.fullpath && File.expand_path(i.fullpath) == File.expand_path(fullpath) }
+    inc ||= @includes[s]
+    params = { filename: s, fullpath: inc.fullpath }
     params[:defined] = false
-    params[:preprocessed] = @includes[s].is_preprocessed?
+    params[:preprocessed] = inc.is_preprocessed?
     @cur.define(IDL::AST::Include, "$INC:" + s, params)
   end
 
