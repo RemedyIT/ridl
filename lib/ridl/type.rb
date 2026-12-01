@@ -23,6 +23,20 @@ module IDL
       obj
     end
 
+    # Character and integer values are both kept as integers, so narrow
+    # cannot tell them apart. A char constant or case label must be a
+    # character expression, and an integer one must not be.
+    def self.check_char_integer_expression(type, expression)
+      return if expression.is_template? || expression.is_a?(IDL::Expression::Operation)
+
+      char_expression = expression.idltype.resolved_type.is_a?(IDL::Type::Char)
+      if type.is_a?(IDL::Type::Char) && !char_expression
+        raise "#{expression.value.inspect} is not a character value for #{type.typename}"
+      elsif type.is_a?(IDL::Type::Integer) && char_expression
+        raise "character value #{expression.value.inspect} cannot be used for #{type.typename}"
+      end
+    end
+
     def resolved_type
       self
     end

@@ -2211,6 +2211,7 @@ module IDL::AST
         raise "Incomplete type #{@idltype.typename} not allowed here!" unless @idltype.is_complete?
 
         unless @expression.is_a?(IDL::Expression::ScopedName) && @expression.is_node?(IDL::AST::TemplateParam)
+          IDL::Type.check_char_integer_expression(@idltype.resolved_type, @expression)
           @value = @idltype.narrow(@expression.value)
         end
       end
@@ -2783,6 +2784,7 @@ module IDL::AST
             default_ = true
           else
             # correct type
+            IDL::Type.check_char_integer_expression(@switchtype.resolved_type, lbl)
             lv = @switchtype.resolved_type.narrow(lbl.value)
             # doubles
             if labelvals.include? lv
