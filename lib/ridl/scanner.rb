@@ -967,7 +967,22 @@ h }
       LFCR.include?(@in.lookc) ? nil : next_token
     end
 
+    # Tokens after which a '+' or '-' is a binary operator, not the sign of
+    # a following number literal (e.g. '2-1', 'N+1', '(x)-1').
+    OPERAND_END_TOKENS = [
+      :integer_literal, :floating_pt_literal, :fixed_pt_literal,
+      :character_literal, :wide_character_literal,
+      :string_literal, :wide_string_literal,
+      :boolean_literal, :identifier, ')'
+    ].freeze
+
     def next_token
+      token = scan_token
+      @after_operand = OPERAND_END_TOKENS.include?(token.first)
+      token
+    end
+
+    def scan_token
       sign = nil
       str = '' # initialize empty string
       while true
@@ -1110,7 +1125,7 @@ h }
 
         when SIGNS.include?(ch)
           _nxtc = @in.lookc
-          if DIGITS.include? _nxtc
+          if DIGITS.include?(_nxtc) && !@after_operand
             sign = ch
             str = '' # reset
             next
