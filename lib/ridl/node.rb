@@ -3135,13 +3135,14 @@ module IDL::AST
       raise "Amount of bits for bitfield #{_name} must <= 64, not #{bits}" if bits > 64
 
       # When no IDL type has been specified for the bitfield in IDL we need to determine
-      # the underlying type based on the number of bits
+      # the underlying type based on the number of bits (IDL4 7.4.13.4.3.2:
+      # boolean, octet, unsigned short, unsigned long, unsigned long long)
       if @idltype.nil?
         @idltype = IDL::Type::Boolean.new if bits == 1
-        @idltype = IDL::Type::TinyShort.new if bits.between?(2,8)
-        @idltype = IDL::Type::Short.new if bits.between?(9,16)
-        @idltype = IDL::Type::Long.new if bits.between?(17,32)
-        @idltype = IDL::Type::LongLong.new if bits.between?(33,64)
+        @idltype = IDL::Type::Octet.new if bits.between?(2,8)
+        @idltype = IDL::Type::UShort.new if bits.between?(9,16)
+        @idltype = IDL::Type::ULong.new if bits.between?(17,32)
+        @idltype = IDL::Type::ULongLong.new if bits.between?(33,64)
       end
       @bitset.add_bitfield(self)
     end
