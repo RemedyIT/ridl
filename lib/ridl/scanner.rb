@@ -616,7 +616,8 @@ h }
         }
         ret = ret.hex
       when 'n', 't', 'v', 'b', 'r', 'f', 'a'
-        ret = ESCTBL[ch]
+        # return the character code like all other escapes
+        ret = ESCTBL[ch].ord
       else
         ret = ('' << ch).unpack('C').first
       end
