@@ -1922,7 +1922,8 @@ module IDL::AST
 
     def define(_type, _name, *args)
       if self.is_abstract? && [IDL::AST::StateMember, IDL::AST::Initializer].include?(_type)
-        raise "cannot define statemember #{_name} on abstract #{typename} #{scoped_lm_name}"
+        kind = _type == IDL::AST::StateMember ? 'statemember' : 'factory'
+        raise "cannot define #{kind} #{_name} on abstract #{typename} #{scoped_lm_name}"
       end
 
       super(_type, _name, *args)
