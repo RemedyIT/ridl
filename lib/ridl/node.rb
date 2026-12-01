@@ -1924,8 +1924,24 @@ module IDL::AST
       if self.is_abstract? && [IDL::AST::StateMember, IDL::AST::Initializer].include?(_type)
         raise "cannot define statemember #{_name} on abstract #{typename} #{scoped_lm_name}"
       end
+      if [IDL::AST::Operation, IDL::AST::Attribute].include?(_type) && (member = supported_member(_name))
+        raise "#{member.typename} '#{member.scoped_lm_name}' cannot be overridden."
+      end
 
       super(_type, _name, *args)
+    end
+
+    # operation or attribute with the given name of an interface supported
+    # by this valuetype or one of its base valuetypes
+    def supported_member(name)
+      interfaces = @resolved_interfaces.dup
+      each_ancestors { |base| interfaces.concat(base.instance_variable_get(:@resolved_interfaces) || []) }
+      interfaces.each do |intf|
+        (intf.operations(true) + intf.attributes(true)).each do |m|
+          return m if m.name.to_s.downcase == name.to_s.downcase
+        end
+      end
+      nil
     end
 
     def walk_members
