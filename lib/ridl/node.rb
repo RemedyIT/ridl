@@ -1735,7 +1735,19 @@ module IDL::AST
         end
 
         add_bases(_base[:list] || [])
+        check_truncatable_base
         add_interfaces(_inherits[:supports] || [])
+      end
+    end
+
+    # 'truncatable' refers to the (single) concrete base value, which must
+    # be the first in the inheritance list.
+    def check_truncatable_base
+      return unless @truncatable
+      return if @bases.first.is_a?(IDL::AST::TemplateParam)
+
+      unless has_concrete_base?
+        raise "'truncatable' requires a concrete (non-abstract) first base value for #{typename} #{scoped_lm_name}"
       end
     end
 
