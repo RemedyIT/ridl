@@ -132,11 +132,19 @@ module IDL
 
     public
 
+    # Splits a list of rc file paths. ';' always separates paths; ':' only
+    # where it is the platform path separator, so Windows drive letters
+    # ('C:\\work\\.ridlrc') are kept intact.
+    def self.split_rc_paths(paths, path_separator = File::PATH_SEPARATOR)
+      separators = [';', path_separator].uniq.map { |sep| Regexp.escape(sep) }.join
+      (paths || '').split(/[#{separators}]/).reject(&:empty?)
+    end
+
     def self.load_config(opt)
       # first collect config from known (standard and configured) locations
       _rc_paths = [RIDLRC_GLOBAL]
       _loaded_rc_paths = []
-      (ENV['RIDLRC'] || '').split(/:|;/).each do |p|
+      split_rc_paths(ENV['RIDLRC']).each do |p|
         _rc_paths << p unless _rc_paths.include?(p)
       end
       _rc_paths.collect { |path| File.expand_path(path) }.each do |rcp|
