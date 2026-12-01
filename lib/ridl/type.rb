@@ -23,6 +23,21 @@ module IDL
       obj
     end
 
+    # The exception used as +type+ or as element type of a sequence, array
+    # or map +type+, or nil. Exceptions are not data types and can only be
+    # used in raises clauses.
+    def self.exception_in(type)
+      return nil if type.nil? || (type.is_a?(ScopedName) && type.is_node?(IDL::AST::TemplateParam))
+      return type.resolved_type.node if type.is_a?(NodeType) && type.is_node?(IDL::AST::Exception)
+
+      case type
+      when Sequence, Array
+        exception_in(type.basetype)
+      when Map
+        exception_in(type.keytype) || exception_in(type.valuetype)
+      end
+    end
+
     def resolved_type
       self
     end

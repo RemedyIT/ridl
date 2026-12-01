@@ -749,6 +749,7 @@ class Delegator
   end
 
   def end_exception(_node)
+    @cur.defined = true
     set_last(@cur)
     ret = IDL::Type::ScopedName.new(@cur)
     @cur = @cur.enclosure
