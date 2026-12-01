@@ -2363,8 +2363,22 @@ module IDL::AST
                 (extype.is_node?(IDL::AST::Exception) || extype.is_node?(IDL::AST::TemplateParam) || extype.resolved_type.is_a?(IDL::Type::Native))
           raise 'Only IDL Exception or Native types allowed in raises declaration.'
         end
+        IDL::AST::Operation.check_raises_locality(self, extype)
 
         @raises << extype
+      end
+    end
+
+    # IDL4 7.4.6.4.3: a local type may not appear as exception declaration of
+    # an unconstrained interface
+    def Operation.check_raises_locality(node, extype)
+      return if extype.is_node?(IDL::AST::TemplateParam)
+
+      intf = node.enclosure
+      return unless intf.is_a?(IDL::AST::Interface) && !intf.is_local?
+
+      if extype.is_local?
+        raise "Local type #{extype.typename} not allowed in raises of #{node.typename} #{node.scoped_lm_name} of unrestricted interface"
       end
     end
 
@@ -2476,6 +2490,7 @@ module IDL::AST
                   (extype.is_node?(IDL::AST::Exception) || extype.is_node?(IDL::AST::TemplateParam) || extype.resolved_type.is_a?(IDL::Type::Native))
           raise 'Only IDL Exception types allowed in raises declaration.' unless extype.resolved_type.node.is_a?(IDL::AST::Exception)
         end
+        IDL::AST::Operation.check_raises_locality(self, extype)
         @get_raises << extype
       end
     end
@@ -2486,6 +2501,7 @@ module IDL::AST
                   (extype.is_node?(IDL::AST::Exception) || extype.is_node?(IDL::AST::TemplateParam) || extype.resolved_type.is_a?(IDL::Type::Native))
           raise 'Only IDL Exception types allowed in raises declaration.' unless extype.resolved_type.node.is_a?(IDL::AST::Exception)
         end
+        IDL::AST::Operation.check_raises_locality(self, extype)
         @set_raises << extype
       end
     end
