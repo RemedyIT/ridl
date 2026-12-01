@@ -1378,9 +1378,55 @@ module IDL::AST
         end
 
         @resolved_pk = key.resolved_type.node if key
+        check_primary_key(@resolved_pk) if @resolved_pk
       end
       @component = comp.node
       @primarykey = key.node if key
+    end
+
+    # CCM 6.8.2.1: a primary key is a concrete valuetype with only public
+    # state members, none of which may (contain) an interface reference.
+    # (Derivation from Components::PrimaryKeyBase is not checked.)
+    def check_primary_key(pk)
+      if pk.is_abstract?
+        raise "primary key #{pk.scoped_lm_name} of #{typename} #{scoped_lm_name} cannot be an abstract valuetype"
+      end
+
+      valuetypes = [pk]
+      pk.each_ancestors { |base| valuetypes << base }
+      valuetypes.each do |vt|
+        vt.state_members.each do |sm|
+          unless sm.is_public?
+            raise "primary key #{pk.scoped_lm_name} of #{typename} #{scoped_lm_name} cannot have private state member #{sm.scoped_lm_name}"
+          end
+          if contains_interface_reference?(sm.idltype)
+            raise "primary key #{pk.scoped_lm_name} of #{typename} #{scoped_lm_name} cannot have state member #{sm.scoped_lm_name} containing an interface reference"
+          end
+        end
+      end
+    end
+
+    def contains_interface_reference?(type, visited = [])
+      return false if type.is_a?(IDL::Type::ScopedName) && type.is_node?(IDL::AST::TemplateParam)
+
+      t = type.resolved_type
+      case t
+      when IDL::Type::Interface, IDL::Type::Object, IDL::Type::Component, IDL::Type::Home
+        true
+      when IDL::Type::Sequence, IDL::Type::Array
+        contains_interface_reference?(t.basetype, visited)
+      when IDL::Type::Map
+        contains_interface_reference?(t.keytype, visited) || contains_interface_reference?(t.valuetype, visited)
+      when IDL::Type::Struct, IDL::Type::Union
+        return false if visited.include?(t.node)
+
+        visited << t.node
+        t.node.members.any? { |m| contains_interface_reference?(m.idltype, visited) }
+      when IDL::Type::Valuebox
+        contains_interface_reference?(t.node.boxed_type, visited)
+      else
+        false
+      end
     end
 
     def operations(include_bases = false, traversed = nil)
