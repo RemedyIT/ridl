@@ -1189,7 +1189,11 @@ h }
           elsif _nxtc == "\'" # '
             0
           elsif _nxtc
-            ('' << @in.getc).unpack('C').first
+            # IDL characters are 8-bit (ISO Latin-1); use the code point, not
+            # the first byte of a multi-byte (UTF-8) character
+            code = @in.getc.ord
+            parse_error "character U+#{format('%04X', code)} cannot be used in a character literal, use a wide character literal" if code > 255
+            code
           end
 
           if @in.lookc != "\'" # '
@@ -1210,7 +1214,9 @@ h }
               @in.skipc
               return [:string_literal, ret]
             elsif _nxtc
-              ret << @in.getc
+              c = @in.getc
+              parse_error "character U+#{format('%04X', c.ord)} cannot be used in a string literal, use a wide string literal" if c.ord > 255
+              ret << c
             else
               parse_error 'unterminated string literal'
             end
