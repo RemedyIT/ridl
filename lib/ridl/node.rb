@@ -57,6 +57,8 @@ module IDL::AST
     end
 
     def [](annid)
+      # annotation ids are stored as symbols (see Annotation#initialize)
+      annid = annid.to_sym if annid.respond_to?(:to_sym)
       (@index[annid] || []).collect { |ix| @stack[ix] }
     end
 
