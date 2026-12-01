@@ -644,15 +644,16 @@ class Delegator
     end
   end
 
-  def parse_positive_int(_expression)
+  # +allow_zero+ is used for the scale of a fixed point type, which may be 0
+  def parse_positive_int(_expression, allow_zero = false)
     if _expression.is_template?
       _expression
     else
       if not ::Integer === _expression.value
         raise "must be integer: #{_expression.value.inspect}"
       elsif _expression.value.negative?
-        raise "must be positive integer: #{_expression.value}"
-      elsif _expression.value.zero?
+        raise "must be #{allow_zero ? 'non-negative' : 'positive'} integer: #{_expression.value}"
+      elsif _expression.value.zero? && !allow_zero
         raise "must be positive integer"
       end
 
