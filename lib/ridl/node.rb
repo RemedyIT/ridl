@@ -3063,6 +3063,11 @@ module IDL::AST
         raise "#{_type} is not definable in #{self.typename}."
       end
 
+      # a derived bitset cannot redeclare a bitfield of one of its base bitsets
+      if _type == IDL::AST::BitField && _name && (owner = base_bitfield_owner(_name))
+        raise "bitfield #{_name} of #{typename} #{scoped_lm_name} is already defined in base #{owner.typename} #{owner.scoped_lm_name}"
+      end
+
       # All IDL definables have a name except a bitfield, that has an optional name and can
       # be anonymous
       node = search_self(_name) unless _name.nil?
@@ -3080,6 +3085,18 @@ module IDL::AST
         node = redefine(node, params)
       end
       node
+    end
+
+    # the base bitset (if any) declaring a bitfield with the given name
+    def base_bitfield_owner(name)
+      b = @base
+      while b
+        b = b.idltype.resolved_type.node if b.is_a?(IDL::AST::Typedef)
+        return b if b.bitfields.any? { |f| f.name && f.name.to_s.downcase == name.to_s.downcase }
+
+        b = b.base
+      end
+      nil
     end
 
     def marshal_dump
