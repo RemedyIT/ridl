@@ -4187,13 +4187,13 @@ module_eval(<<'.,.,', 'parser.ry', 664)
 
 module_eval(<<'.,.,', 'parser.ry', 671)
   def _reduce_372(val, _values)
-     if @idlversion < 4 then raise "union with octect discriminator type is only supported with IDL4 or newer" else ::IDL::Type::Octet.new end
+     if @idlversion < 4 then raise "union with octet discriminator type is only supported with IDL4 or newer" else ::IDL::Type::Octet.new end
   end
 .,.,
 
 module_eval(<<'.,.,', 'parser.ry', 672)
   def _reduce_373(val, _values)
-     if @idlversion < 4 then raise "union with octect discriminator type is only supported with IDL4 or newer" else ::IDL::Type::WChar.new end
+     if @idlversion < 4 then raise "union with wchar discriminator type is only supported with IDL4 or newer" else ::IDL::Type::WChar.new end
   end
 .,.,
 
