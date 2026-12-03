@@ -175,15 +175,6 @@ module IDL
         Applicable = [
           IDL::Type::Boolean
         ] + Integer2::Applicable
-
-        def Boolean2.checktype(t1, t2)
-          superclass.checktype(*types)
-
-          t = IDL::Type::Boolean
-          if (t1 == t && t2 != t) or (t1 != t && t2 == t)
-            raise "#{self.name} about #{t1.typename} and #{t2.typename} is illegal."
-          end
-        end
       end
 
       class Float2 < Integer2
@@ -191,17 +182,6 @@ module IDL
           IDL::Type::LongDouble, IDL::Type::Double, IDL::Type::Float,
           IDL::Type::Fixed
         ] + Integer2::Applicable
-
-        def Float2.checktype(t1, t2)
-          superclass.checktype(*types)
-
-          # it's expected that Double, LongDouble is a Float.
-          s1 = IDL::Type::Float
-          s2 = IDL::Type::Fixed
-          if (t1 === s1 && t2 === s2) or (t1 === s2 && t2 === s1)
-            raise "#{self.name} about #{t1.typename} and #{t2.typename} is illegal."
-          end
-        end
       end
 
       class UnaryPlus < Unary
