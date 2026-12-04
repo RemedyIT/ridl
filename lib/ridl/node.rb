@@ -387,6 +387,16 @@ module IDL::AST
   class BitSet < Node; end
   class BitField < Leaf; end
 
+  # Describes the type named as base of a struct or bitset for error messages.
+  def self.base_description(inherits)
+    rtc = inherits.resolved_type
+    if rtc.is_a?(IDL::Type::NodeType)
+      "#{rtc.node.typename} #{rtc.node.scoped_lm_name}"
+    else
+      "#{rtc.typename} #{inherits.typename}"
+    end
+  end
+
   class Module < Node
     DEFINABLE = [
       IDL::AST::Module, IDL::AST::Interface, IDL::AST::Valuebox, IDL::AST::Valuetype, IDL::AST::Const, IDL::AST::Struct,
@@ -2528,11 +2538,11 @@ module IDL::AST
     def set_base(inherits)
       unless inherits.nil?
         rtc = inherits.resolved_type
+        unless rtc.is_a?(IDL::Type::NodeType) && rtc.node.is_a?(IDL::AST::Struct) && !rtc.node.is_a?(IDL::AST::Exception)
+          raise "#{typename} #{scoped_lm_name} cannot inherit from non structure #{IDL::AST.base_description(inherits)}"
+        end
         unless rtc.node.is_defined?
          raise "#{typename} #{scoped_lm_name} cannot inherit from forward declared #{rtc.node.typename} #{rtc.node.scoped_lm_name}"
-        end
-        unless rtc.node.is_a?(IDL::AST::Struct)
-          raise "#{typename} #{scoped_lm_name} cannot inherit from non structure #{rtc.node.typename} #{rtc.node.scoped_lm_name}"
         end
         inherits.node
       end
@@ -3046,10 +3056,10 @@ module IDL::AST
     def set_base(inherits)
       unless inherits.nil?
         rtc = inherits.resolved_type
-        unless rtc.node.is_a?(IDL::AST::BitSet)
-          raise "#{typename} #{scoped_lm_name} cannot inherit from non bitset #{rtc.node.typename} #{rtc.node.scoped_lm_name}"
+        unless rtc.is_a?(IDL::Type::NodeType) && rtc.node.is_a?(IDL::AST::BitSet)
+          raise "#{typename} #{scoped_lm_name} cannot inherit from non bitset #{IDL::AST.base_description(inherits)}"
         end
-        inherits.node
+        rtc.node
       end
     end
 
