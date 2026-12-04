@@ -272,14 +272,22 @@ module IDL
 
       def initialize(digits = nil, scale = nil)
         raise "fixed digits and scale must both be specified" if digits.nil? != scale.nil?
-        raise "significant digits for Fixed should be in the range 0-31" unless digits.nil? || (0..31) === digits.to_i
 
-        @digits = digits&.to_i
-        @scale = scale&.to_i
+        # digits and/or scale may be expressions depending on template parameters;
+        # these are evaluated and checked on instantiation
+        @digits = Fixed.template_value?(digits) ? digits : digits&.to_i
+        @scale = Fixed.template_value?(scale) ? scale : scale&.to_i
+        unless @digits.nil? || Fixed.template_value?(@digits) || (0..31) === @digits
+          raise "significant digits for Fixed should be in the range 0-31"
+        end
+      end
+
+      def self.template_value?(val)
+        val.is_a?(IDL::Expression) && val.is_template?
       end
 
       def narrow(obj)
-        return obj if @digits.nil? || @scale.nil?
+        return obj if @digits.nil? || @scale.nil? || is_template?
 
         match = /\A[+-]?(\d+(?:\.\d*)?|\.\d+)(?:[eE]([+-]?\d+))?[dD]?\z/.match(obj.to_s)
         return typeerror(obj) unless match
@@ -309,11 +317,19 @@ module IDL
       end
 
       def is_template?
-        (@size && @size.is_a?(IDL::Expression) && @size.is_template?)
+        Fixed.template_value?(@digits) || Fixed.template_value?(@scale)
       end
 
       def instantiate(instantiation_context)
-        self.is_template? ? (Type::Fixed.new(@size.instantiate(instantiation_context).value)) : self
+        return self unless self.is_template?
+
+        digits, scale = [@digits, @scale].collect do |v|
+          v = v.instantiate(instantiation_context).value if Fixed.template_value?(v)
+          raise "must be integer: #{v.inspect}" unless ::Integer === v
+
+          v
+        end
+        Type::Fixed.new(digits, scale)
       end
     end
 
