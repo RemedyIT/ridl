@@ -1676,6 +1676,9 @@ module IDL::AST
       super(_name, _enclosure)
       @idltype = IDL::Type::Valuebox.new(self)
       @boxed_type = params[:type]
+      if (ex = IDL::Type.exception_in(@boxed_type))
+        raise "Exception #{ex.scoped_lm_name} is not allowed in Valuebox #{scoped_lm_name}!"
+      end
       unless @boxed_type.is_a?(IDL::Type::ScopedName) && @boxed_type.is_node?(IDL::AST::TemplateParam)
         if @boxed_type.resolved_type.is_a?(IDL::Type::Valuetype)
           raise "boxing valuetype #{@boxed_type.scoped_lm_name} in Valuebox #{scoped_lm_name} not allowed"
@@ -2038,6 +2041,7 @@ module IDL::AST
       @visibility = (params[:visibility] == :public ? :public : :private)
       unless @idltype.is_a?(IDL::Type::ScopedName) && @idltype.is_node?(IDL::AST::TemplateParam)
         raise "Anonymous type definitions are not allowed!" if params[:type].is_anonymous?
+        raise "Exception #{@idltype.typename} is not allowed as state member!" if @idltype.is_node?(IDL::AST::Exception)
 
         ## check for use of incomplete types
         unless @idltype.is_complete?
@@ -2316,6 +2320,7 @@ module IDL::AST
       @context = nil
       unless @idltype.is_a?(IDL::Type::ScopedName) && @idltype.is_node?(IDL::AST::TemplateParam)
         raise "Anonymous type definitions are not allowed!" if params[:type].is_anonymous?
+        raise "Exception #{@idltype.typename} is not allowed as return type of an operation!" if @idltype.is_node?(IDL::AST::Exception)
 
         if @idltype.is_local?
           if _enclosure.is_a?(IDL::AST::Interface) && !_enclosure.is_local?
@@ -2531,7 +2536,7 @@ module IDL::AST
         unless rtc.node.is_defined?
          raise "#{typename} #{scoped_lm_name} cannot inherit from forward declared #{rtc.node.typename} #{rtc.node.scoped_lm_name}"
         end
-        unless rtc.node.is_a?(IDL::AST::Struct)
+        if !rtc.node.is_a?(IDL::AST::Struct) || rtc.node.is_a?(IDL::AST::Exception)
           raise "#{typename} #{scoped_lm_name} cannot inherit from non structure #{rtc.node.typename} #{rtc.node.scoped_lm_name}"
         end
         inherits.node
@@ -3173,6 +3178,9 @@ module IDL::AST
     def initialize(_name, enclosure, params)
       super(_name, enclosure)
       @idltype = params[:type]
+      if (ex = IDL::Type.exception_in(@idltype))
+        raise "Exception #{ex.scoped_lm_name} is not allowed in typedef #{scoped_lm_name}!"
+      end
     end
 
     def is_local?(recurstk = [])
