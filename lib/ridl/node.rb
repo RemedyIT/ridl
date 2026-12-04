@@ -2704,7 +2704,20 @@ module IDL::AST
       @idltype = IDL::Type::Union.new(self)
     end
 
+    DISCRIMINATOR_TYPES = [IDL::Type::Integer, IDL::Type::Char, IDL::Type::WChar, IDL::Type::Boolean, IDL::Type::Enum]
+
     def set_switchtype(_switchtype)
+      unless _switchtype.is_a?(IDL::Type)
+        _desc = _switchtype.respond_to?(:node) ? "#{_switchtype.node.typename} #{_switchtype.node.scoped_lm_name}" : _switchtype.class.name
+        raise "invalid discriminator for #{typename} #{scoped_lm_name}: #{_desc} is not a type"
+      end
+      unless _switchtype.is_a?(IDL::Type::ScopedName) && _switchtype.is_node?(IDL::AST::TemplateParam)
+        _rt = _switchtype.resolved_type
+        unless DISCRIMINATOR_TYPES.any? { |t| t === _rt }
+          _desc = _switchtype.typename == _rt.typename ? _rt.typename : "#{_switchtype.typename} (#{_rt.typename})"
+          raise "invalid discriminator type #{_desc} for #{typename} #{scoped_lm_name}"
+        end
+      end
       @switchtype = _switchtype
     end
 
