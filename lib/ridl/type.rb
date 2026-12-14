@@ -455,7 +455,7 @@ module IDL
       end
 
       def is_local?(recurstk = [])
-        @keytype.resolved_type.is_local?(recurstk) && @valuetype.resolved_type.is_local?(recurstk)
+        @keytype.resolved_type.is_local?(recurstk) || @valuetype.resolved_type.is_local?(recurstk)
       end
 
       def is_recursive?
