@@ -39,6 +39,7 @@ class Delegator
     @preprocess = params[:preprocess] || false
     @preprocout = params[:output] if @preprocess
     @ignore_pidl = params[:ignore_pidl] || false
+    @idlversion = params[:idlversion]
     @root_namespace = nil
     unless params[:namespace].nil?
       @root_namespace = IDL::AST::Module.new(params[:namespace], nil, {})
@@ -774,9 +775,24 @@ class Delegator
 
   def define_union_switchtype(union_node, switchtype)
     union_node.set_switchtype(switchtype)
+    check_union_switchtype(union_node, switchtype)
     union_node.annotations.concat(@annotation_stack)
     @annotation_stack = IDL::AST::Annotations.new
     union_node
+  end
+
+  # wchar and octet discriminators (also through a typedef) require IDL4 or newer;
+  # the discriminator type itself is checked by IDL::AST::Union#set_switchtype
+  def check_union_switchtype(_union_node, switchtype)
+    return unless @idlversion && @idlversion < 4
+    return unless switchtype.is_a?(IDL::Type::ScopedName) && !switchtype.is_node?(IDL::AST::TemplateParam)
+
+    _rt = switchtype.resolved_type
+    if IDL::Type::Octet === _rt
+      raise "union with octet discriminator type is only supported with IDL4 or newer"
+    elsif IDL::Type::WChar === _rt
+      raise "union with wchar discriminator type is only supported with IDL4 or newer"
+    end
   end
 
   def define_case(_labels, _type, _name)
