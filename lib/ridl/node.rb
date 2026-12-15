@@ -2165,6 +2165,10 @@ module IDL::AST
           raise 'Only IDL Exception types allowed in raises declaration.'
         end
 
+        if @raises.any? { |ex| ex.node == extype.node }
+          raise "exception #{extype.node.scoped_lm_name} is listed more than once in raises declaration of #{typename} #{scoped_lm_name}"
+        end
+
         @raises << extype
       end
     end
@@ -2374,6 +2378,10 @@ module IDL::AST
           raise 'Only IDL Exception or Native types allowed in raises declaration.'
         end
 
+        if @raises.any? { |ex| ex.node == extype.node }
+          raise "exception #{extype.node.scoped_lm_name} is listed more than once in raises declaration of #{typename} #{scoped_lm_name}"
+        end
+
         @raises << extype
       end
     end
@@ -2486,6 +2494,10 @@ module IDL::AST
                   (extype.is_node?(IDL::AST::Exception) || extype.is_node?(IDL::AST::TemplateParam) || extype.resolved_type.is_a?(IDL::Type::Native))
           raise 'Only IDL Exception types allowed in raises declaration.' unless extype.resolved_type.node.is_a?(IDL::AST::Exception)
         end
+        if @get_raises.any? { |ex| ex.node == extype.node }
+          raise "exception #{extype.node.scoped_lm_name} is listed more than once in raises declaration of #{typename} #{scoped_lm_name}"
+        end
+
         @get_raises << extype
       end
     end
@@ -2496,6 +2508,10 @@ module IDL::AST
                   (extype.is_node?(IDL::AST::Exception) || extype.is_node?(IDL::AST::TemplateParam) || extype.resolved_type.is_a?(IDL::Type::Native))
           raise 'Only IDL Exception types allowed in raises declaration.' unless extype.resolved_type.node.is_a?(IDL::AST::Exception)
         end
+        if @set_raises.any? { |ex| ex.node == extype.node }
+          raise "exception #{extype.node.scoped_lm_name} is listed more than once in raises declaration of #{typename} #{scoped_lm_name}"
+        end
+
         @set_raises << extype
       end
     end
