@@ -805,7 +805,13 @@ h }
 
     def eval_directive(s)
       IDL.log(3, "** RIDL - eval_directive(#{s})")
-      rc = eval(s)
+      rc = begin
+        eval(s)
+      rescue SyntaxError, StandardError => e
+        # SyntaxError is a ScriptError, not a StandardError
+        IDL.log(3, "** RIDL - eval_directive failed: #{e.message}")
+        parse_error "invalid preprocessor expression: #{s.strip}"
+      end
       case rc
       when FalseClass, TrueClass
         rc
@@ -863,8 +869,7 @@ h }
               rescue IDL::ParseError
                 raise
               rescue => e
-                p e
-                puts e.backtrace.join("\n")
+                IDL.log(3, "** RIDL - #{e.inspect}")
                 parse_error 'error evaluating #elif'
               end
             end
@@ -899,8 +904,7 @@ h }
             rescue IDL::ParseError
               raise
             rescue => e
-              p e
-              puts e.backtrace.join("\n")
+              IDL.log(3, "** RIDL - #{e.inspect}")
               parse_error 'error evaluating #if'
             end
           else
