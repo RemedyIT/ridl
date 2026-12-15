@@ -31,6 +31,18 @@ module IDL
   end
 
   class Scanner
+    # Default identifier check: keep the identifier unchanged. Backends
+    # include their own module with a chk_identifier (e.g. to rename target
+    # language keywords); being included later, that one takes precedence.
+    # Without it, parsing without a backend (the null backend, --preprocess,
+    # or using RIDL as a library) failed on the first identifier.
+    module DefaultIdentifierCheck
+      def chk_identifier(ident)
+        ident
+      end
+    end
+    include DefaultIdentifierCheck
+
     Position = Struct.new(nil, :name, :line, :column)
 
     class Position
