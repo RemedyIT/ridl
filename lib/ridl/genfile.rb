@@ -217,7 +217,10 @@ module IDL
       markers_sel = %w{BEGIN END}
       _keep_header = (@options[:regen_keep_header] == true)
       markers_sel << 'HEADER_END' if _keep_header
-      regen_marker_re = /#{@options[:regen_marker]}\s+[-]\s+(#{markers_sel.join('|')})\s+:\s+(.+)/
+      # the marker postfix (e.g. ' */') is not part of the section id
+      postfix = @options[:regen_marker_postfix].to_s.strip
+      postfix_re = postfix.empty? ? '' : "(?:\\s*#{Regexp.escape(postfix)})?"
+      regen_marker_re = /#{@options[:regen_marker]}\s+[-]\s+(#{markers_sel.join('|')})\s+:\s+(.+?)#{postfix_re}\s*$/
       sections = {}
       section = []
       in_section = _keep_header ? ['HEADER', 0] : nil
