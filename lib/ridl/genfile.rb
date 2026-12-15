@@ -226,23 +226,26 @@ module IDL
         fio.each do |line|
           linenr += 1
           if regen_marker_re =~ line
-            case $1
+            marker = $1
+            # ignore the line ending (also \r\n of files with Windows line endings)
+            section_id = $2.rstrip
+            case marker
             when 'BEGIN'
               raise "ERROR: Found unterminated regeneration section starting at #{@path}:#{in_section.last}." if in_section
 
-              in_section = [$2, linenr]
+              in_section = [section_id, linenr]
               section = []
             when 'END'
-              raise "ERROR: Found unmatched regeneration end at #{@path}:#{linenr}." unless in_section && ($2 == in_section.first)
+              raise "ERROR: Found unmatched regeneration end at #{@path}:#{linenr}." unless in_section && (section_id == in_section.first)
 
-              sections[$2] = section
+              sections[section_id] = section
               in_section = nil
               section = []
             when 'HEADER_END'
               raise "ERROR: Found illegal header end marker at #{@path}:#{linenr}." unless _keep_header && in_section &&
                                                                                                          ('HEADER' == in_section.first ) && (in_section.last.zero?)
 
-              sections[$2] = section
+              sections[section_id] = section
               in_section = nil
               section = []
             else
