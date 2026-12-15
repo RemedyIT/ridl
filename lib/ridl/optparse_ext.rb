@@ -70,7 +70,7 @@ module IDL
           attr_reader :params
 
           def initialize(options)
-            @description = Array === options[:description] ? options[:description] : (options[:description] || '').split('\n')
+            @description = Array === options[:description] ? options[:description] : (options[:description] || '').split("\n")
             @all_params = options[:all_params] == true
             @params = {}
             parms = options[:params] || options[:param]
@@ -135,7 +135,7 @@ module IDL
                     option_name: to_key(v[:option_name] || k),
                     option_type: v[:type],
                     option_value: v.has_key?(:value) ? v[:value] : true,
-                    description: Array === v[:description] ? v[:description] : (v[:description] || '').split('\n')
+                    description: Array === v[:description] ? v[:description] : (v[:description] || '').split("\n")
                   }
                 else
                   { option_name: to_key(v) }
@@ -195,7 +195,7 @@ module IDL
 
         def initialize(id, options)
           @test = options[:test] || true
-          @description = Array === options[:description] ? options[:description] : (options[:description] || '').split('\n')
+          @description = Array === options[:description] ? options[:description] : (options[:description] || '').split("\n")
           @sets = {}
           if options[:params] && Hash === options[:params]
             @sets[id] = ParamSet.new(params: options[:params])
@@ -304,7 +304,7 @@ module IDL
         @switch = switch
         @type = options[:type] || TrueClass
         @separator = options[:separator] == true
-        @description = Array === options[:description] ? options[:description] : (options[:description] ? options[:description].split('\n') : [''])
+        @description = Array === options[:description] ? options[:description] : (options[:description] ? options[:description].split("\n") : [''])
         @groups = {}
       end
 
