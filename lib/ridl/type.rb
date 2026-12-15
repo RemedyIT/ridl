@@ -55,6 +55,21 @@ module IDL
       self.class == idltype.class
     end
 
+    # Returns true if a bound (size) is an expression depending on a template parameter.
+    def self.template_bound?(bound)
+      bound.is_a?(IDL::Expression) && bound.is_template?
+    end
+
+    # Evaluates a template dependent bound for an instantiation; other bounds are returned as is.
+    def self.instantiate_bound(bound, instantiation_context)
+      return bound unless template_bound?(bound)
+
+      value = bound.instantiate(instantiation_context).value
+      raise "must be positive integer: #{value.inspect}" unless ::Integer === value && value.positive?
+
+      value
+    end
+
     def instantiate(_)
       self
     end
@@ -344,7 +359,7 @@ module IDL
       end
 
       def is_template?
-        (@size && @size.is_a?(IDL::Expression) && @size.is_template?)
+        Type.template_bound?(@size)
       end
 
       def matches?(idltype)
@@ -352,7 +367,7 @@ module IDL
       end
 
       def instantiate(instantiation_context)
-        self.is_template? ? (Type::String.new(@size.instantiate(instantiation_context).value)) : self
+        self.is_template? ? Type::String.new(Type.instantiate_bound(@size, instantiation_context)) : self
       end
     end
 
@@ -403,7 +418,7 @@ module IDL
       end
 
       def is_template?
-        (@size && @size.is_a?(IDL::Expression::ScopedName) && @size.node.is_a?(IDL::AST::TemplateParam)) || @basetype.is_template?
+        Type.template_bound?(@size) || @basetype.is_template?
       end
 
       def matches?(idltype)
@@ -412,7 +427,7 @@ module IDL
 
       def instantiate(instantiation_context)
         if self.is_template?
-          Type::Sequence.new(@basetype.instantiate(instantiation_context), @size ? @size.instantiate(instantiation_context).value : nil)
+          Type::Sequence.new(@basetype.instantiate(instantiation_context), Type.instantiate_bound(@size, instantiation_context))
         else
           self
         end
@@ -467,7 +482,7 @@ module IDL
       end
 
       def is_template?
-        (@size && @size.is_a?(IDL::Expression::ScopedName) && @size.node.is_a?(IDL::AST::TemplateParam)) || @basetype.is_template?
+        Type.template_bound?(@size) || @keytype.is_template? || @valuetype.is_template?
       end
 
       def matches?(idltype)
@@ -476,7 +491,7 @@ module IDL
 
       def instantiate(instantiation_context)
         if self.is_template?
-          Type::Map.new(@keytype.instantiate(instantiation_context), @valuetype.instantiate(instantiation_context), @size ? @size.instantiate(instantiation_context).value : nil)
+          Type::Map.new(@keytype.instantiate(instantiation_context), @valuetype.instantiate(instantiation_context), Type.instantiate_bound(@size, instantiation_context))
         else
           self
         end
@@ -520,7 +535,7 @@ module IDL
       end
 
       def is_template?
-        @sizes.any? { |sz| (sz.is_a?(IDL::Expression::ScopedName) && sz.node.is_a?(IDL::AST::TemplateParam)) } || @basetype.is_template?
+        @sizes.any? { |sz| Type.template_bound?(sz) } || @basetype.is_template?
       end
 
       def matches?(idltype)
@@ -528,7 +543,7 @@ module IDL
       end
 
       def instantiate(instantiation_context)
-        self.is_template? ? Type::Array.new(@basetype.instantiate(instantiation_context), @sizes.collect { |sz| sz.instantiate(instantiation_context).value }) : self
+        self.is_template? ? Type::Array.new(@basetype.instantiate(instantiation_context), @sizes.collect { |sz| Type.instantiate_bound(sz, instantiation_context) }) : self
       end
     end
 
@@ -559,7 +574,7 @@ module IDL
       end
 
       def is_template?
-        (@size && @size.is_a?(IDL::Expression::ScopedName) && @size.node.is_a?(IDL::AST::TemplateParam))
+        Type.template_bound?(@size)
       end
 
       def matches?(idltype)
@@ -567,7 +582,7 @@ module IDL
       end
 
       def instantiate(instantiation_context)
-        self.is_template? ? Type::WString.new(@size.instantiate(instantiation_context).value) : self
+        self.is_template? ? Type::WString.new(Type.instantiate_bound(@size, instantiation_context)) : self
       end
     end
 
