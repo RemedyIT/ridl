@@ -98,6 +98,17 @@ module IDL
             self.typename, n, if (n > 1) then "s" else "" end)
         end
 
+        # enumerators are kept as integers, but are not integer values
+        _operands.each do |o|
+          enum_node = if o.is_a?(Expression::Enumerator)
+                        o.node
+                      elsif o.is_a?(Expression::ScopedName) && !o.is_template? &&
+                            o.node.idltype.resolved_type.is_a?(IDL::Type::Enum)
+                        o.node
+                      end
+          raise "enumerator value #{enum_node.scoped_lm_name} cannot be used in an operation" if enum_node
+        end
+
         unless _operands.any? { |o| o.is_template? }
           @idltype = self.class.suite_type(*(_operands.collect { |o| o.idltype.resolved_type }))
           @value = calculate(*(_operands.collect { |o| o.value }))
