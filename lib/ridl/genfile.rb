@@ -217,7 +217,8 @@ module IDL
       markers_sel = %w{BEGIN END}
       _keep_header = (@options[:regen_keep_header] == true)
       markers_sel << 'HEADER_END' if _keep_header
-      regen_marker_re = /#{@options[:regen_marker]}\s+[-]\s+(#{markers_sel.join('|')})\s+:\s+(.+)/
+      # the marker is literal text, not a regular expression
+      regen_marker_re = /#{Regexp.escape(@options[:regen_marker])}\s+[-]\s+(#{markers_sel.join('|')})\s+:\s+(.+)/
       sections = {}
       section = []
       in_section = _keep_header ? ['HEADER', 0] : nil
