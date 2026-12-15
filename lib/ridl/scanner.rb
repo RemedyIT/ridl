@@ -1162,7 +1162,7 @@ h }
             dec = false
             @in.skipwhile { |c| OCTALS.include?(c) }
             if ('8'..'9').include? @in.lookc
-              dec = TRUE
+              dec = true
               @in.skipwhile { |c| DIGITS.include?(c) }
             end
 
