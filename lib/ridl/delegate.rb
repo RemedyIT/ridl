@@ -648,7 +648,13 @@ class Delegator
     if _expression.is_template?
       _expression
     else
-      if not ::Integer === _expression.value
+      # character values and enumerators are kept as integers, so check the
+      # expression itself
+      if _expression.is_a?(Expression::Enumerator)
+        raise "must be integer: enumerator #{_expression.node.scoped_lm_name}"
+      elsif !_expression.is_a?(Expression::Operation) && _expression.idltype.resolved_type.is_a?(Type::Char)
+        raise "must be integer: character value #{_expression.value.inspect}"
+      elsif not ::Integer === _expression.value
         raise "must be integer: #{_expression.value.inspect}"
       elsif _expression.value.negative?
         raise "must be positive integer: #{_expression.value}"
