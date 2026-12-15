@@ -623,7 +623,7 @@ class Delegator
         Type::ULongLong
       ].detect { |t| t::Range === _value }
       if _type.nil?
-        raise "it's not a valid integer: #{v.to_s}"
+        raise "it's not a valid integer: #{_value}"
       end
 
       k.new(_type.new, _value)
