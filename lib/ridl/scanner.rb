@@ -348,10 +348,11 @@ h }
     end
 
     def enter_include(src, all = true)
-      if @directiver.is_included?(src)
-        @directiver.declare_include(src)
+      # an include is identified by the file it resolves to, not by its name
+      fpath = find_include(src, all)
+      if @directiver.is_included?(src, fpath)
+        @directiver.declare_include(src, fpath)
       else
-        fpath = find_include(src, all)
         if fpath.nil?
           parse_error "Cannot open include file '#{src}'"
         end

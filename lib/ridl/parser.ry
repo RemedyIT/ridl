@@ -953,8 +953,8 @@ def handle_pragma(s)
   @d.handle_pragma(s)
 end
 
-def is_included?(s)
-  @d.is_included?(s)
+def is_included?(s, fp = nil)
+  @d.is_included?(s, fp)
 end
 
 def enter_include(s, fp)
@@ -965,8 +965,8 @@ def leave_include()
   @d.leave_include
 end
 
-def declare_include(s)
-  @d.declare_include(s)
+def declare_include(s, fp = nil)
+  @d.declare_include(s, fp)
 end
 
 def define_annotation(*args)
