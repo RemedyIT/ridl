@@ -957,6 +957,14 @@ h }
       when /^prefix\s+"(.*)"\s*$/
         @prefix = $1
         @directiver.pragma_prefix(@prefix)
+      when /^(ID|version|prefix)(\s|$)/
+        # malformed standard pragma
+        usage = {
+          'ID' => '#pragma ID <scoped name> "<repository id>"',
+          'version' => '#pragma version <scoped name> <major>.<minor>',
+          'prefix' => '#pragma prefix "<prefix>"'
+        }[$1]
+        parse_error "invalid #pragma #{s.strip}; expected #{usage}"
       else
         @directiver.handle_pragma(s)
       end

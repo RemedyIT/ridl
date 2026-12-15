@@ -145,6 +145,10 @@ module IDL::AST
           raise "#{self.scoped_name} already has a different repository ID assigned: #{@repo_id}"
         end
       end
+      # a repository ID consists of a format name, a colon and a string
+      unless /\A[^:\s]+:/ =~ id
+        raise "invalid repository ID for #{self.scoped_name} (no format, e.g. 'IDL:'): #{id}"
+      end
       id_arr = id.split(':')
       if @repo_ver
         if id_arr.first != 'IDL' or id_arr.last != @repo_ver
