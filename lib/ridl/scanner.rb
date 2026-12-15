@@ -926,7 +926,9 @@ h }
           @defined[defid] = defval
 
         when 'undef'
-          @defined.delete(s2)
+          undefid = s2.split.first
+          parse_error 'no #undef target.' unless undefid
+          @defined.delete(undefid)
 
         when 'include'
           if s2[0, 1] == '"' || s2[0, 1] == '<'
