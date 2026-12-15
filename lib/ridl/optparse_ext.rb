@@ -102,7 +102,7 @@ module IDL
           end
 
           def description
-            @params.values.inject(@description) { |list, vopt| list.concat(vopt[:description] || []) }
+            @params.values.inject(@description.dup) { |list, vopt| list.concat(vopt[:description] || []) }
           end
 
           def define_params(spec = {})
