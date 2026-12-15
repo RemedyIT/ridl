@@ -2220,7 +2220,7 @@ module IDL::AST
         raise "Anonymous type definitions are not allowed!" if @idltype.is_anonymous?
         raise "Incomplete type #{@idltype.typename} not allowed here!" unless @idltype.is_complete?
 
-        unless @expression.is_a?(IDL::Expression::ScopedName) && @expression.is_node?(IDL::AST::TemplateParam)
+        unless @expression.is_template?
           @value = @idltype.narrow(@expression.value)
         end
       end
@@ -2235,7 +2235,7 @@ module IDL::AST
       @idltype = vars.pop
       super(vars)
       unless @idltype.is_a?(IDL::Type::ScopedName) && @idltype.is_node?(IDL::AST::TemplateParam)
-        unless @expression.is_a?(IDL::Expression::ScopedName) && @expression.is_node?(IDL::AST::TemplateParam)
+        unless @expression.is_template?
           @value = @idltype.narrow(@expression.value)
         end
       end
