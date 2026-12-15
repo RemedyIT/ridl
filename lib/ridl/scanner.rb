@@ -1054,7 +1054,11 @@ h }
                 @in.skipc
                 ret << [:char, chs] unless chs.empty?
                 chs = ''
-                ret << next_escape_str
+                esc = next_escape_str
+                if %i[oct hex2 hex4].include?(esc.first) && esc.last.to_s.sub(/\A[xu]/, '').to_i(esc.first == :oct ? 8 : 16).zero?
+                  parse_error 'wide string literals cannot contain the null character'
+                end
+                ret << esc
               elsif _nxtc == "\"" # "
                 @in.skipc
                 ret << [:char, chs] unless chs.empty?
@@ -1205,7 +1209,9 @@ h }
             _nxtc = @in.lookc
             if _nxtc == "\\"
               @in.skipc
-              ret << next_escape
+              esc = next_escape
+              parse_error 'string literals cannot contain the null character' if esc == 0
+              ret << esc
             elsif _nxtc == "\"" # "
               @in.skipc
               return [:string_literal, ret]
