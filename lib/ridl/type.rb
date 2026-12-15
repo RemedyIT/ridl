@@ -157,15 +157,17 @@ module IDL
       end
 
       def range_length
-        1 + (self.class::Range.last - self.class::Range.first)
+        1 + (self.max - self.min)
       end
 
       def min
         self.class::Range.first
       end
 
+      # The signed integer ranges exclude their end, so use Range#max for the
+      # largest value instead of Range#last.
       def max
-        self.class::Range.last
+        self.class::Range.max
       end
 
       def in_range?(val)
