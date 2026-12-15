@@ -187,6 +187,10 @@ module IDL
         # parse arguments
         begin
           @optparser.parse!(argv)
+        rescue OptionParser::ParseError => e
+          IDL.error("ridlc: #{e.message} (use -h for the valid options)")
+          IDL.error(e.backtrace.join("\n")) if IDL.verbose_level.positive?
+          return false
         rescue ArgumentError => e
           IDL.error(e.inspect)
           IDL.error(e.backtrace.join("\n")) if IDL.verbose_level.positive?
@@ -221,7 +225,12 @@ module IDL
             _fio = if IO === _idlfile || StringIO === _idlfile
                      _idlfile
                    else
-                     File.open(_idlfile, 'r')
+                     begin
+                       File.open(_idlfile, 'r')
+                     rescue SystemCallError => e
+                       IDL.error("ridlc: cannot open input file #{_idlfile}: #{e.message}")
+                       return false
+                     end
                    end
             raise 'cannot read from STDOUT' if $stdout == _fio
 
@@ -370,6 +379,8 @@ module IDL
       opts.on('--idl-version=VERSION', Integer,
               'Set IDL version (3|4)',
               'Default: 3') { |v|
+        raise OptionParser::InvalidArgument, "--idl-version=#{v} (supported: 3, 4)" unless [3, 4].include?(v)
+
         self.options[:idlversion] = v
       }
       opts.on('--search-includepath',
