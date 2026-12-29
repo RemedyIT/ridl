@@ -192,10 +192,10 @@ module IDL
     UShort    = Integer.newclass(0..0xFFFF, 16)
     ULong     = Integer.newclass(0..0xFFFFFFFF, 32)
     ULongLong = Integer.newclass(0..0xFFFFFFFFFFFFFFFF, 64)
-    TinyShort = Integer.newclass(-0x80...0x800, 8)
-    Short     = Integer.newclass(-0x8000...0x8000, 16)
-    Long      = Integer.newclass(-0x80000000...0x80000000, 32)
-    LongLong  = Integer.newclass(-0x8000000000000000...0x8000000000000000, 64)
+    TinyShort = Integer.newclass(-0x80..0x7F, 8)
+    Short     = Integer.newclass(-0x8000..0x7FFF, 16)
+    Long      = Integer.newclass(-0x80000000..0x7FFFFFFF, 32)
+    LongLong  = Integer.newclass(-0x8000000000000000..0x7FFFFFFFFFFFFFFF, 64)
 
     class Boolean < Type
       Range = [true, false]
