@@ -4,6 +4,20 @@ require 'ridl/require'
 require_relative '../ridlbe/test/config'
 
 class UnionDiscriminatorTest < Minitest::Test
+  def test_int8_default_label_at_end_of_range
+    labels = (-128..126).map { |value| "case #{value}:" }.join(' ')
+    partial = parse_idl("union U switch (int8) { #{labels} long a; };", 4)
+    assert_equal 127, partial.resolve('U').default_label.value
+
+    full = parse_idl("union U switch (int8) { #{labels} case 127: long a; };", 4)
+    assert_nil full.resolve('U').default_label
+
+    error = assert_raises(IDL::ParseError) do
+      parse_idl("union U switch (int8) { #{labels} case 127: long a; default: long b; };", 4)
+    end
+    assert_match(/default.*superfluous/, error.message)
+  end
+
   def parse_idl(idl, idlversion)
     parser = IDL::Parser.new(idlversion: idlversion, ignore_pidl: true)
     parser.parse(idl)
